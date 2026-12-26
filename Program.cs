@@ -22,15 +22,14 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseCors();
 app.UseAuthorization();
-
-app.MapGet("/", () => Results.Redirect("/swagger/index.html"))
-   .ExcludeFromDescription(); // чтобы редирект не отображался как GET / в Swagger
-
 app.MapControllers();
 
 app.Run();
