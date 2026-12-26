@@ -1,0 +1,247 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Кредитная платформа — CreditScoringService</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 24px;
+            background: #f7f8fa;
+            color: #1f2937;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .sub {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #4b5563;
+            margin-top: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            margin-top: 16px;
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+        }
+
+            button.secondary {
+                background: #6b7280;
+                margin-left: 8px;
+            }
+
+        pre {
+            background: #111827;
+            color: #e5e7eb;
+            padding: 12px;
+            border-radius: 8px;
+            overflow: auto;
+            max-height: 320px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+        }
+
+        .ok {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .result-item {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Кредитная платформа</h1>
+    <div class="sub">Frontend на Netlify → CreditScoringService на Amvera → сервис оценки залога</div>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Заявка на кредит</h3>
+            <label>ФИО заёмщика<input id="applicantName" value="Иванов Иван" /></label>
+            <label>ИНН<input id="inn" value="123456789012" /></label>
+            <div class="row">
+                <label>Возраст<input id="age" type="number" value="35" /></label>
+                <label>Стаж, мес.<input id="workExperienceMonths" type="number" value="60" /></label>
+            </div>
+            <div class="row">
+                <label>Доход, руб.<input id="monthlyIncome" type="number" value="100000" /></label>
+                <label>Сумма кредита, руб.<input id="requestedAmount" type="number" value="500000" /></label>
+            </div>
+            <label>Срок, мес.<input id="termMonths" type="number" value="36" /></label>
+            <label>
+                Тип залога
+                <select id="propertyType">
+                    <option>Apartment</option>
+                    <option>House</option>
+                    <option>Car</option>
+                </select>
+            </label>
+            <div class="row">
+                <label>Площадь / пробег<input id="areaOrMileage" type="number" value="55" /></label>
+                <label>Год постройки<input id="yearBuilt" type="number" value="2015" /></label>
+            </div>
+            <label>Район<input id="district" value="Center" /></label>
+
+            <button onclick="calculate()">Рассчитать кредит</button>
+            <button class="secondary" onclick="loadApplications()">Показать заявки</button>
+            <div id="status"></div>
+            <pre id="result"></pre>
+        </div>
+
+        <div class="card">
+            <h3>Обработанные заявки</h3>
+            <label>
+                Фильтр по решению
+                <input id="statusFilter" placeholder="Approved / Rejected / ApprovedWithConditions" />
+            </label>
+            <button onclick="loadApplications()">Обновить список</button>
+            <div id="applications"></div>
+        </div>
+    </div>
+
+    <script>
+            const API = "https://creditscoring-nezero.msk1.amvera.tech";
+
+            function showError(message) {
+              document.getElementById("status").innerHTML = `<div class="error">${message}</div>`;
+            }
+
+            function showOk(message) {
+              document.getElementById("status").innerHTML = `<div class="ok">${message}</div>`;
+            }
+
+            async function calculate() {
+              const payload = {
+                applicantName: document.getElementById("applicantName").value,
+                inn: document.getElementById("inn").value,
+                age: Number(document.getElementById("age").value),
+                workExperienceMonths: Number(document.getElementById("workExperienceMonths").value),
+                monthlyIncome: Number(document.getElementById("monthlyIncome").value),
+                requestedAmount: Number(document.getElementById("requestedAmount").value),
+                termMonths: Number(document.getElementById("termMonths").value),
+                collateral: {
+                  propertyType: document.getElementById("propertyType").value,
+                  areaOrMileage: Number(document.getElementById("areaOrMileage").value),
+                  yearBuilt: Number(document.getElementById("yearBuilt").value),
+                  district: document.getElementById("district").value
+                }
+              };
+
+              document.getElementById("status").innerHTML = "";
+              document.getElementById("result").textContent = "";
+
+              try {
+                const response = await fetch(`${API}/api/Scoring/calculate`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payload)
+                });
+
+                const data = await response.json().catch(() => null);
+
+                if (!response.ok) {
+                  showError(`HTTP ${response.status}: ${data?.error || "Ошибка сервиса"}\n${data?.details || ""}`);
+                  document.getElementById("result").textContent = JSON.stringify(data, null, 2);
+                  return;
+                }
+
+                showOk(`Заявка обработана. Решение: ${data.decision}`);
+                document.getElementById("result").textContent = JSON.stringify(data, null, 2);
+              } catch (e) {
+                showError("Сервис недоступен или отсутствует соединение: " + e.message);
+              }
+            }
+
+            async function loadApplications() {
+              const status = document.getElementById("statusFilter").value.trim();
+              const url = status
+                ? `${API}/api/Scoring/applications?status=${encodeURIComponent(status)}`
+                : `${API}/api/Scoring/applications`;
+
+              document.getElementById("applications").innerHTML = "Загрузка...";
+              try {
+                const response = await fetch(url);
+                const data = await response.json().catch(() => null);
+
+                if (!response.ok) {
+                  document.getElementById("applications").innerHTML =
+                    `<div class="error">HTTP ${response.status}</div>`;
+                  return;
+                }
+
+                if (!Array.isArray(data) || data.length === 0) {
+                  document.getElementById("applications").innerHTML =
+                    "<div>Заявок пока нет.</div>";
+                  return;
+                }
+
+                document.getElementById("applications").innerHTML = data.map(a => `
+                  <div class="result-item">
+                    <b>#${a.applicationId} ${a.applicantName}</b><br/>
+                    Решение: ${a.decision} (${a.scoringPoints} баллов, риск ${a.riskTier})<br/>
+                    Причина: ${a.decisionReason}
+                  </div>
+                `).join("");
+              } catch (e) {
+                document.getElementById("applications").innerHTML =
+                  `<div class="error">Нет соединения с API: ${e.message}</div>`;
+              }
+            }
+    </script>
+</body>
+</html>
