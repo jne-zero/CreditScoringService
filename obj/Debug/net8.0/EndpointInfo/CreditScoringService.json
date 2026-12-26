@@ -1,0 +1,246 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "CreditScoringService",
+    "version": "1.0"
+  },
+  "paths": {
+    "/api/Scoring/applications": {
+      "get": {
+        "tags": [
+          "Scoring"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreditApplicationResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreditApplicationResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreditApplicationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Scoring/calculate": {
+      "post": {
+        "tags": [
+          "Scoring"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditApplicationResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditApplicationResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditApplicationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApplicationRequest": {
+        "type": "object",
+        "properties": {
+          "applicantName": {
+            "type": "string",
+            "nullable": true
+          },
+          "inn": {
+            "type": "string",
+            "nullable": true
+          },
+          "age": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workExperienceMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monthlyIncome": {
+            "type": "number",
+            "format": "double"
+          },
+          "requestedAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "termMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "collateral": {
+            "$ref": "#/components/schemas/CollateralInput"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CollateralInput": {
+        "type": "object",
+        "properties": {
+          "propertyType": {
+            "type": "string",
+            "nullable": true
+          },
+          "areaOrMileage": {
+            "type": "number",
+            "format": "double"
+          },
+          "yearBuilt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "district": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CollateralValuationDto": {
+        "type": "object",
+        "properties": {
+          "marketValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "appliedDiscountPercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "liquidationValue": {
+            "type": "number",
+            "format": "double"
+          },
+          "recommendedDownPayment": {
+            "type": "number",
+            "format": "double"
+          },
+          "liquidityCategory": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreditApplicationResponse": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "applicantName": {
+            "type": "string",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "scoringPoints": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "riskTier": {
+            "type": "string",
+            "nullable": true
+          },
+          "dtiRatio": {
+            "type": "number",
+            "format": "double"
+          },
+          "ltvRatio": {
+            "type": "number",
+            "format": "double"
+          },
+          "interestRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthlyPayment": {
+            "type": "number",
+            "format": "double"
+          },
+          "collateralEvaluation": {
+            "$ref": "#/components/schemas/CollateralValuationDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
