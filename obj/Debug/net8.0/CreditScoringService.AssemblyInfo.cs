@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CreditScoringService")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a66cbce2b5fb525c4e20dc4df14769802b67e20b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+57752829946f332c562d51ddc15f85c5b684cd6d")]
 [assembly: System.Reflection.AssemblyProductAttribute("CreditScoringService")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CreditScoringService")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
