@@ -1,8 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using CreditScoringService.Models;
 
 namespace CreditScoringService.Controllers;
 
+/// <summary>
+/// Контроллер кредитного скоринга.
+/// Выполняет оценку заёмщика, рассчитывает условия кредита и взаимодействует
+/// со смежным сервисом оценки залога.
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 public class ScoringController : ControllerBase
@@ -18,9 +24,16 @@ public class ScoringController : ControllerBase
     }
 
     /// <summary>
-    /// Получить список всех обработанных кредитных заявок
+    /// Получить список всех обработанных кредитных заявок.
     /// </summary>
+    /// <param name="status">
+    /// Необязательный фильтр по решению: например, <c>Approved</c>, <c>Rejected</c>,
+    /// <c>ApprovedWithConditions</c>. Регистр не учитывается.
+    /// </param>
+    /// <returns>Список кредитных заявок с результатами скоринга.</returns>
+    /// <response code="200">Список заявок успешно получен.</response>
     [HttpGet("applications")]
+    [ProducesResponseType(typeof(IEnumerable<CreditApplicationResponse>), StatusCodes.Status200OK)]
     public ActionResult<IEnumerable<CreditApplicationResponse>> GetApplications([FromQuery] string? status = null)
     {
         var query = Applications.AsEnumerable();
@@ -31,9 +44,19 @@ public class ScoringController : ControllerBase
     }
 
     /// <summary>
-    /// Выполнить кредитный скоринг заёмщика и рассчитать условия с учётом оценки залога
+    /// Выполнить кредитный скоринг заёмщика и рассчитать условия с учётом оценки залога.
     /// </summary>
+    /// <param name="req">Данные кредитной заявки: заёмщик, доход, срок, залог и ИНН.</param>
+    /// <returns>Результат скоринга, решение по заявке и рассчитанные условия кредита.</returns>
+    /// <response code="200">Заявка обработана. Возвращается решение: одобрено, одобрено с условиями или отклонено.</response>
+    /// <response code="400">Некорректные входные данные: возраст вне диапазона 18–70 лет или неположительные суммы/срок.</response>
+    /// <response code="502">Сервис оценки залога вернул пустой или некорректный ответ.</response>
+    /// <response code="503">Сервис оценки залога временно недоступен.</response>
     [HttpPost("calculate")]
+    [ProducesResponseType(typeof(CreditApplicationResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<CreditApplicationResponse>> Calculate([FromBody] ApplicationRequest req)
     {
         // 1. Базовая валидация
@@ -149,6 +172,13 @@ public class ScoringController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Рассчитывает аннуитетный платёж по сумме, годовой ставке и сроку.
+    /// </summary>
+    /// <param name="amount">Сумма кредита.</param>
+    /// <param name="annualRate">Годовая процентная ставка в процентах.</param>
+    /// <param name="months">Срок кредита в месяцах.</param>
+    /// <returns>Ежемесячный аннуитетный платёж, округлённый до двух знаков.</returns>
     private static decimal CalculateAnnuity(decimal amount, double annualRate, int months)
     {
         double monthlyRate = annualRate / 12.0 / 100.0;
