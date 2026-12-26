@@ -5,6 +5,6 @@ meta:
     version: 8.0
 
 run:
-  buildFileName: bin/CollateralValuationService
+  buildFileName: bin/CreditScoringService
   persistenceMount: /data
   containerPort: 8080
